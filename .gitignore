@@ -28,6 +28,8 @@ build/
 .idea
 .gradle
 local.properties
+android/keystore.properties
+android/kardex-release.keystore
 *.iml
 *.hprof
 .cxx/

@@ -1,4 +1,4 @@
-package com.kardex
+package com.villatec.kardex
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
