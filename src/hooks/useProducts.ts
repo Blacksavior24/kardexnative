@@ -6,6 +6,7 @@ import { unwrap } from '../api/client';
 export function useProducts(filters?: ProductFilters) {
   const search = filters?.search;
   const lowStockOnly = filters?.lowStockOnly;
+  const categoryId = filters?.categoryId;
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -14,10 +15,12 @@ export function useProducts(filters?: ProductFilters) {
     setLoading(true);
     setError(null);
     try {
+      const hasFilters =
+        search !== undefined ||
+        lowStockOnly !== undefined ||
+        categoryId !== undefined;
       const result = await listProducts(
-        search !== undefined || lowStockOnly !== undefined
-          ? { search, lowStockOnly }
-          : undefined,
+        hasFilters ? { search, lowStockOnly, categoryId } : undefined,
       );
       setProducts(unwrap(result));
     } catch (e) {
@@ -25,7 +28,7 @@ export function useProducts(filters?: ProductFilters) {
     } finally {
       setLoading(false);
     }
-  }, [search, lowStockOnly]);
+  }, [search, lowStockOnly, categoryId]);
 
   useEffect(() => {
     load();

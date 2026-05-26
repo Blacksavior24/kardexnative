@@ -5,6 +5,7 @@ export interface Sale {
   numero?: string;
   fecha: string;
   cliente?: string;
+  clienteId?: string;
   lineas: DocumentLine[];
   subtotal: number;
   total: number;
@@ -16,6 +17,7 @@ export interface CreateSaleDto {
   numero?: string;
   fecha: string;
   cliente?: string;
+  clienteId?: string;
   lineas: Array<{
     productId: string;
     cantidad: number;

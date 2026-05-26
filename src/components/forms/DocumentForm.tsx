@@ -13,6 +13,9 @@ import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { DateField } from './DateField';
 import { LineItemRow, LineItemDraft } from './LineItemRow';
+import { TerceroPicker } from '../pickers/TerceroPicker';
+import type { Client } from '../../types/client';
+import type { Supplier } from '../../types/supplier';
 import { todayISO } from '../../utils/format';
 import { roundMoney } from '../../utils/stock';
 import { colors, spacing, typography } from '../../theme';
@@ -22,6 +25,7 @@ export interface DocumentFormValues {
   numero?: string;
   fecha: string;
   tercero?: string;
+  terceroId?: string;
   notas?: string;
   lineas: Array<{
     productId: string;
@@ -33,6 +37,7 @@ export interface DocumentFormValues {
 interface DocumentFormProps {
   type: 'purchase' | 'sale';
   products: Product[];
+  terceros: Client[] | Supplier[];
   onSubmit: (values: DocumentFormValues) => Promise<void>;
   loading?: boolean;
 }
@@ -46,12 +51,14 @@ const emptyLine = (): LineItemDraft => ({
 export function DocumentForm({
   type,
   products,
+  terceros,
   onSubmit,
   loading,
 }: DocumentFormProps) {
   const [numero, setNumero] = useState('');
   const [fecha, setFecha] = useState(todayISO());
   const [tercero, setTercero] = useState('');
+  const [terceroId, setTerceroId] = useState<string>();
   const [notas, setNotas] = useState('');
   const [lines, setLines] = useState<LineItemDraft[]>([emptyLine()]);
   const [pickerLineId, setPickerLineId] = useState<string | null>(null);
@@ -123,6 +130,7 @@ export function DocumentForm({
       numero: numero || undefined,
       fecha,
       tercero: tercero || undefined,
+      terceroId,
       notas: notas || undefined,
       lineas: parsed,
     });
@@ -137,7 +145,16 @@ export function DocumentForm({
         placeholder="Opcional"
       />
       <DateField label="Fecha *" value={fecha} onChange={setFecha} />
-      <Input label={terceroLabel} value={tercero} onChangeText={setTercero} />
+      <TerceroPicker
+        label={terceroLabel}
+        value={tercero}
+        terceroId={terceroId}
+        items={terceros}
+        onChange={(nombre, id) => {
+          setTercero(nombre);
+          setTerceroId(id);
+        }}
+      />
       <Text style={styles.section}>Líneas</Text>
       {lines.map((line, index) => {
         const product = products.find(p => p.id === line.productId);

@@ -7,6 +7,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLayout } from '../../hooks/useLayout';
 import { colors, spacing } from '../../theme';
 
 interface ScreenProps {
@@ -26,8 +27,16 @@ export function Screen({
   style,
   padded = true,
 }: ScreenProps) {
+  const { horizontalPadding } = useLayout();
   const content = (
-    <View style={[padded && styles.padded, style]}>{children}</View>
+    <View
+      style={[
+        padded && styles.padded,
+        padded && { paddingHorizontal: horizontalPadding },
+        style,
+      ]}>
+      {children}
+    </View>
   );
 
   return (

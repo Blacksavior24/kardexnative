@@ -6,12 +6,14 @@ import { Screen } from '../components/ui/Screen';
 import { DocumentForm, DocumentFormValues } from '../components/forms/DocumentForm';
 import { usePurchases } from '../hooks/usePurchases';
 import { useProducts } from '../hooks/useProducts';
+import { useSuppliers } from '../hooks/useSuppliers';
 
 type Props = NativeStackScreenProps<PurchasesStackParamList, 'PurchaseForm'>;
 
 export function PurchaseFormScreen({ navigation }: Props) {
   const { addPurchase } = usePurchases();
   const { products } = useProducts();
+  const { suppliers } = useSuppliers();
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values: DocumentFormValues) => {
@@ -21,6 +23,7 @@ export function PurchaseFormScreen({ navigation }: Props) {
         numero: values.numero,
         fecha: values.fecha,
         proveedor: values.tercero,
+        proveedorId: values.terceroId,
         notas: values.notas,
         lineas: values.lineas,
       });
@@ -38,6 +41,7 @@ export function PurchaseFormScreen({ navigation }: Props) {
       <DocumentForm
         type="purchase"
         products={products}
+        terceros={suppliers}
         onSubmit={handleSubmit}
         loading={loading}
       />

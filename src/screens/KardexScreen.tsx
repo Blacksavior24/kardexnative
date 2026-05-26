@@ -1,22 +1,34 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../components/ui/Screen';
 import { Loading } from '../components/ui/Loading';
 import { FilterBar } from '../components/tables/FilterBar';
 import { DataTable } from '../components/tables/DataTable';
 import { Badge } from '../components/ui/Badge';
+import { ProductSelectModal } from '../components/pickers/ProductSelectModal';
 import { useKardex } from '../hooks/useKardex';
 import { useProducts } from '../hooks/useProducts';
 import type { KardexMovement, KardexMovementType } from '../types/kardex';
 import { formatCurrency, formatDate } from '../utils/format';
+import { useLayout } from '../hooks/useLayout';
 import { colors, spacing, typography } from '../theme';
 
+function kardexBadgeVariant(
+  tipo: KardexMovementType,
+): 'neutral' | 'purchase' | 'sale' {
+  if (tipo === 'INICIAL') return 'neutral';
+  if (tipo === 'COMPRA') return 'purchase';
+  return 'sale';
+}
+
 export function KardexScreen() {
+  const { isCompact } = useLayout();
   const [search, setSearch] = useState('');
   const [fechaDesde, setFechaDesde] = useState<string>();
   const [fechaHasta, setFechaHasta] = useState<string>();
   const [productId, setProductId] = useState<string>();
   const [tipo, setTipo] = useState<KardexMovementType | undefined>();
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const filters = useMemo(
     () => ({ search, fechaDesde, fechaHasta, productId, tipo }),
@@ -25,11 +37,14 @@ export function KardexScreen() {
   const { movements, loading, reload } = useKardex(filters);
   const { products } = useProducts();
 
+  const selectedProduct = products.find(p => p.id === productId);
+
   const columns = [
     {
       key: 'fecha',
       header: 'Fecha',
-      width: 88,
+      width: isCompact ? 72 : 88,
+      hideOnCompact: false,
       render: (m: KardexMovement) => (
         <Text style={cell}>{formatDate(m.fecha)}</Text>
       ),
@@ -37,6 +52,7 @@ export function KardexScreen() {
     {
       key: 'producto',
       header: 'Producto',
+      hideOnCompact: false,
       render: (m: KardexMovement) => (
         <Text style={cell} numberOfLines={2}>
           {m.productNombre}
@@ -47,17 +63,16 @@ export function KardexScreen() {
       key: 'tipo',
       header: 'Tipo',
       width: 72,
+      hideOnCompact: isCompact,
       render: (m: KardexMovement) => (
-        <Badge
-          label={m.tipo}
-          variant={m.tipo === 'COMPRA' ? 'purchase' : 'sale'}
-        />
+        <Badge label={m.tipo} variant={kardexBadgeVariant(m.tipo)} />
       ),
     },
     {
       key: 'mov',
       header: 'E/S',
       width: 56,
+      hideOnCompact: false,
       render: (m: KardexMovement) => (
         <Text style={cell}>
           {m.cantidadEntrada > 0 ? `+${m.cantidadEntrada}` : `-${m.cantidadSalida}`}
@@ -68,15 +83,16 @@ export function KardexScreen() {
       key: 'saldo',
       header: 'Saldo',
       width: 56,
+      hideOnCompact: isCompact,
       render: (m: KardexMovement) => <Text style={cell}>{m.saldoCantidad}</Text>,
     },
-  ];
+  ].filter(c => !isCompact || !c.hideOnCompact);
 
   return (
     <Screen onRefresh={reload} refreshing={loading}>
       <Text style={styles.title}>Movimientos kardex</Text>
       <Text style={styles.subtitle}>
-        Historial de entradas y salidas con fecha y saldo
+        Historial de entradas, salidas y saldo inicial
       </Text>
 
       <FilterBar
@@ -92,38 +108,44 @@ export function KardexScreen() {
         }}
         extra={
           <View style={styles.filtersExtra}>
-            <View style={styles.typeRow}>
-              <FilterChip
-                label="Todos"
-                active={!tipo}
-                onPress={() => setTipo(undefined)}
-              />
-              <FilterChip
-                label="Compras"
-                active={tipo === 'COMPRA'}
-                onPress={() => setTipo('COMPRA')}
-              />
-              <FilterChip
-                label="Ventas"
-                active={tipo === 'VENTA'}
-                onPress={() => setTipo('VENTA')}
-              />
-            </View>
+            <Text style={styles.filterLabel}>Tipo</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.chipRow}>
+                <FilterChip label="Todos" active={!tipo} onPress={() => setTipo(undefined)} />
+                <FilterChip
+                  label="Inicial"
+                  active={tipo === 'INICIAL'}
+                  onPress={() => setTipo('INICIAL')}
+                />
+                <FilterChip
+                  label="Compras"
+                  active={tipo === 'COMPRA'}
+                  onPress={() => setTipo('COMPRA')}
+                />
+                <FilterChip
+                  label="Ventas"
+                  active={tipo === 'VENTA'}
+                  onPress={() => setTipo('VENTA')}
+                />
+              </View>
+            </ScrollView>
+
             <Text style={styles.filterLabel}>Producto</Text>
-            <View style={styles.typeRow}>
+            <View style={styles.chipRow}>
               <FilterChip
                 label="Todos"
                 active={!productId}
                 onPress={() => setProductId(undefined)}
               />
-              {products.slice(0, 6).map(p => (
-                <FilterChip
-                  key={p.id}
-                  label={p.nombre.slice(0, 12)}
-                  active={productId === p.id}
-                  onPress={() => setProductId(p.id)}
-                />
-              ))}
+              <FilterChip
+                label={
+                  selectedProduct
+                    ? selectedProduct.nombre.slice(0, 18)
+                    : 'Elegir producto…'
+                }
+                active={!!productId}
+                onPress={() => setPickerOpen(true)}
+              />
             </View>
           </View>
         }
@@ -138,7 +160,7 @@ export function KardexScreen() {
             columns={columns}
             keyExtractor={m => m.id}
             emptyTitle="Sin movimientos"
-            emptyDescription="Las compras y ventas generan registros automáticos"
+            emptyDescription="El stock inicial y las operaciones generan registros"
           />
           {movements.length > 0 && (
             <Text style={styles.footer}>
@@ -148,6 +170,14 @@ export function KardexScreen() {
           )}
         </>
       )}
+
+      <ProductSelectModal
+        visible={pickerOpen}
+        products={products}
+        selectedId={productId}
+        onSelect={p => setProductId(p.id)}
+        onClose={() => setPickerOpen(false)}
+      />
     </Screen>
   );
 }
@@ -176,7 +206,7 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.body, color: colors.textSecondary },
   filtersExtra: { gap: spacing.sm },
   filterLabel: { ...typography.caption, color: colors.textSecondary },
-  typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   footer: { ...typography.caption, color: colors.muted, textAlign: 'center' },
 });
 

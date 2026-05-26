@@ -2,19 +2,17 @@ import type { Sale, CreateSaleDto, SaleFilters } from '../types/sale';
 import type { Product } from '../types/product';
 import type { ApiResult } from '../types/common';
 import { apiClient } from './client';
-import { getCollection, setCollection, STORAGE_KEYS } from './storage';
 import { generateId } from '../utils/format';
 import { matchesSearch, isInDateRange } from '../utils/filters';
 import { calcLineSubtotal, roundMoney } from '../utils/stock';
 import { appendKardexMovement } from './kardex.api';
-import { seedIfNeeded } from './seed';
+import { getUserCollection, setUserCollection } from './tenant';
 
 export async function listSales(
   filters?: SaleFilters,
 ): Promise<ApiResult<Sale[]>> {
   await apiClient.delay();
-  await seedIfNeeded();
-  let items = await getCollection<Sale>(STORAGE_KEYS.sales);
+  let items = await getUserCollection<Sale>('sales');
 
   if (filters?.search) {
     items = items.filter(
@@ -42,7 +40,6 @@ export async function listSales(
 
 export async function createSale(dto: CreateSaleDto): Promise<ApiResult<Sale>> {
   await apiClient.delay(350);
-  await seedIfNeeded();
 
   if (!dto.fecha) {
     return apiClient.error('VALIDATION_ERROR', 'La fecha es obligatoria');
@@ -51,7 +48,7 @@ export async function createSale(dto: CreateSaleDto): Promise<ApiResult<Sale>> {
     return apiClient.error('VALIDATION_ERROR', 'Agrega al menos una línea');
   }
 
-  const products = await getCollection<Product>(STORAGE_KEYS.products);
+  const products = await getUserCollection<Product>('products');
   const lineas = [];
 
   for (const line of dto.lineas) {
@@ -91,6 +88,7 @@ export async function createSale(dto: CreateSaleDto): Promise<ApiResult<Sale>> {
     numero: dto.numero,
     fecha: dto.fecha,
     cliente: dto.cliente,
+    clienteId: dto.clienteId,
     lineas,
     subtotal,
     total: subtotal,
@@ -126,10 +124,10 @@ export async function createSale(dto: CreateSaleDto): Promise<ApiResult<Sale>> {
     });
   }
 
-  await setCollection(STORAGE_KEYS.products, products);
-  const sales = await getCollection<Sale>(STORAGE_KEYS.sales);
+  await setUserCollection('products', products);
+  const sales = await getUserCollection<Sale>('sales');
   sales.push(sale);
-  await setCollection(STORAGE_KEYS.sales, sales);
+  await setUserCollection('sales', sales);
 
   return apiClient.success(sale);
 }

@@ -4,7 +4,9 @@ export type ApiErrorCode =
   | 'PRODUCT_NOT_FOUND'
   | 'INSUFFICIENT_STOCK'
   | 'VALIDATION_ERROR'
-  | 'NOT_FOUND';
+  | 'NOT_FOUND'
+  | 'AUTH_ERROR'
+  | 'EMAIL_EXISTS';
 
 export type ApiResult<T> =
   | { ok: true; data: T }

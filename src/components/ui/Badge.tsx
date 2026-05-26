@@ -2,7 +2,14 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '../../theme';
 
-type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'purchase' | 'sale';
+type BadgeVariant =
+  | 'default'
+  | 'neutral'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'purchase'
+  | 'sale';
 
 interface BadgeProps {
   label: string;
@@ -11,6 +18,7 @@ interface BadgeProps {
 
 const variantColors: Record<BadgeVariant, { bg: string; text: string }> = {
   default: { bg: '#E2E8F0', text: colors.text },
+  neutral: { bg: '#F1F5F9', text: colors.textSecondary },
   success: { bg: '#DCFCE7', text: colors.success },
   warning: { bg: '#FEF3C7', text: colors.warning },
   danger: { bg: '#FEE2E2', text: colors.danger },

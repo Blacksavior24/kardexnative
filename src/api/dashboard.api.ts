@@ -6,10 +6,9 @@ import type { Sale } from '../types/sale';
 import type { Purchase } from '../types/purchase';
 import type { KardexMovement } from '../types/kardex';
 import { apiClient } from './client';
-import { getCollection, STORAGE_KEYS } from './storage';
 import { getPeriodRange, isInDateRange } from '../utils/filters';
 import { isLowStock, roundMoney } from '../utils/stock';
-import { seedIfNeeded } from './seed';
+import { getUserCollection } from './tenant';
 
 function filterByPeriod<T extends { fecha: string }>(
   items: T[],
@@ -29,13 +28,12 @@ export async function getDashboard(
   query: DashboardQuery,
 ): Promise<ApiResult<DashboardData>> {
   await apiClient.delay();
-  await seedIfNeeded();
 
   const [products, purchases, sales, movements] = await Promise.all([
-    getCollection<Product>(STORAGE_KEYS.products),
-    getCollection<Purchase>(STORAGE_KEYS.purchases),
-    getCollection<Sale>(STORAGE_KEYS.sales),
-    getCollection<KardexMovement>(STORAGE_KEYS.kardexMovements),
+    getUserCollection<Product>('products'),
+    getUserCollection<Purchase>('purchases'),
+    getUserCollection<Sale>('sales'),
+    getUserCollection<KardexMovement>('kardexMovements'),
   ]);
 
   const filteredPurchases = filterByPeriod(purchases, query);

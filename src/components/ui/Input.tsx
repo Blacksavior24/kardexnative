@@ -7,7 +7,9 @@ interface InputProps {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
-  keyboardType?: 'default' | 'numeric' | 'decimal-pad';
+  keyboardType?: 'default' | 'numeric' | 'decimal-pad' | 'email-address';
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  secureTextEntry?: boolean;
   multiline?: boolean;
   style?: ViewStyle;
 }
@@ -18,6 +20,8 @@ export function Input({
   onChangeText,
   placeholder,
   keyboardType = 'default',
+  autoCapitalize,
+  secureTextEntry,
   multiline,
   style,
 }: InputProps) {
@@ -31,6 +35,8 @@ export function Input({
         placeholder={placeholder}
         placeholderTextColor={colors.muted}
         keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+        secureTextEntry={secureTextEntry}
         multiline={multiline}
       />
     </View>

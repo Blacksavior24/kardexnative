@@ -2,7 +2,6 @@ import type { Purchase, CreatePurchaseDto, PurchaseFilters } from '../types/purc
 import type { Product } from '../types/product';
 import type { ApiResult } from '../types/common';
 import { apiClient } from './client';
-import { getCollection, setCollection, STORAGE_KEYS } from './storage';
 import { generateId } from '../utils/format';
 import { matchesSearch, isInDateRange } from '../utils/filters';
 import {
@@ -11,14 +10,13 @@ import {
   roundMoney,
 } from '../utils/stock';
 import { appendKardexMovement } from './kardex.api';
-import { seedIfNeeded } from './seed';
+import { getUserCollection, setUserCollection } from './tenant';
 
 export async function listPurchases(
   filters?: PurchaseFilters,
 ): Promise<ApiResult<Purchase[]>> {
   await apiClient.delay();
-  await seedIfNeeded();
-  let items = await getCollection<Purchase>(STORAGE_KEYS.purchases);
+  let items = await getUserCollection<Purchase>('purchases');
 
   if (filters?.search) {
     items = items.filter(
@@ -48,7 +46,6 @@ export async function createPurchase(
   dto: CreatePurchaseDto,
 ): Promise<ApiResult<Purchase>> {
   await apiClient.delay(350);
-  await seedIfNeeded();
 
   if (!dto.fecha) {
     return apiClient.error('VALIDATION_ERROR', 'La fecha es obligatoria');
@@ -57,7 +54,7 @@ export async function createPurchase(
     return apiClient.error('VALIDATION_ERROR', 'Agrega al menos una línea');
   }
 
-  const products = await getCollection<Product>(STORAGE_KEYS.products);
+  const products = await getUserCollection<Product>('products');
   const lineas = [];
 
   for (const line of dto.lineas) {
@@ -91,6 +88,7 @@ export async function createPurchase(
     numero: dto.numero,
     fecha: dto.fecha,
     proveedor: dto.proveedor,
+    proveedorId: dto.proveedorId,
     lineas,
     subtotal,
     total: subtotal,
@@ -133,10 +131,10 @@ export async function createPurchase(
     });
   }
 
-  await setCollection(STORAGE_KEYS.products, products);
-  const purchases = await getCollection<Purchase>(STORAGE_KEYS.purchases);
+  await setUserCollection('products', products);
+  const purchases = await getUserCollection<Purchase>('purchases');
   purchases.push(purchase);
-  await setCollection(STORAGE_KEYS.purchases, purchases);
+  await setUserCollection('purchases', purchases);
 
   return apiClient.success(purchase);
 }

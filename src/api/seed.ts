@@ -3,16 +3,11 @@ import type { Purchase } from '../types/purchase';
 import type { Sale } from '../types/sale';
 import type { KardexMovement } from '../types/kardex';
 import { generateId } from '../utils/format';
-import { setCollection, getFlag, setFlag, STORAGE_KEYS } from './storage';
+import { setUserCollectionById } from './tenant';
 import { calcWeightedAverageCost, roundMoney } from '../utils/stock';
 import dayjs from 'dayjs';
 
-export async function seedIfNeeded(): Promise<void> {
-  const seeded = await getFlag(STORAGE_KEYS.seeded);
-  if (seeded) {
-    return;
-  }
-
+export async function seedUserData(userId: string): Promise<void> {
   const now = dayjs();
   const p1Id = generateId();
   const p2Id = generateId();
@@ -72,16 +67,44 @@ export async function seedIfNeeded(): Promise<void> {
       fecha: now.subtract(20, 'day'),
       proveedor: 'Distribuidora Lima',
       lines: [
-        { productId: p1Id, nombre: 'Arroz costeño 1kg', unidad: 'KGM' as const, unidadNombre: 'Kilogramo', qty: 50, cost: 3.2 },
-        { productId: p2Id, nombre: 'Aceite vegetal 1L', unidad: 'LTR' as const, unidadNombre: 'Litro', qty: 30, cost: 9.5 },
+        {
+          productId: p1Id,
+          nombre: 'Arroz costeño 1kg',
+          unidad: 'KGM' as const,
+          unidadNombre: 'Kilogramo',
+          qty: 50,
+          cost: 3.2,
+        },
+        {
+          productId: p2Id,
+          nombre: 'Aceite vegetal 1L',
+          unidad: 'LTR' as const,
+          unidadNombre: 'Litro',
+          qty: 30,
+          cost: 9.5,
+        },
       ],
     },
     {
       fecha: now.subtract(10, 'day'),
       proveedor: 'Mayorista Norte',
       lines: [
-        { productId: p3Id, nombre: 'Galletas surtidas', unidad: 'PK' as const, unidadNombre: 'Paquete', qty: 100, cost: 2.1 },
-        { productId: p1Id, nombre: 'Arroz costeño 1kg', unidad: 'KGM' as const, unidadNombre: 'Kilogramo', qty: 30, cost: 3.3 },
+        {
+          productId: p3Id,
+          nombre: 'Galletas surtidas',
+          unidad: 'PK' as const,
+          unidadNombre: 'Paquete',
+          qty: 100,
+          cost: 2.1,
+        },
+        {
+          productId: p1Id,
+          nombre: 'Arroz costeño 1kg',
+          unidad: 'KGM' as const,
+          unidadNombre: 'Kilogramo',
+          qty: 30,
+          cost: 3.3,
+        },
       ],
     },
   ];
@@ -146,16 +169,44 @@ export async function seedIfNeeded(): Promise<void> {
       fecha: now.subtract(15, 'day'),
       cliente: 'Cliente varios',
       lines: [
-        { productId: p1Id, nombre: 'Arroz costeño 1kg', unidad: 'KGM' as const, unidadNombre: 'Kilogramo', qty: 15, price: 4.5 },
-        { productId: p2Id, nombre: 'Aceite vegetal 1L', unidad: 'LTR' as const, unidadNombre: 'Litro', qty: 10, price: 12 },
+        {
+          productId: p1Id,
+          nombre: 'Arroz costeño 1kg',
+          unidad: 'KGM' as const,
+          unidadNombre: 'Kilogramo',
+          qty: 15,
+          price: 4.5,
+        },
+        {
+          productId: p2Id,
+          nombre: 'Aceite vegetal 1L',
+          unidad: 'LTR' as const,
+          unidadNombre: 'Litro',
+          qty: 10,
+          price: 12,
+        },
       ],
     },
     {
       fecha: now.subtract(5, 'day'),
       cliente: 'Bodega San Martín',
       lines: [
-        { productId: p3Id, nombre: 'Galletas surtidas', unidad: 'PK' as const, unidadNombre: 'Paquete', qty: 40, price: 3.2 },
-        { productId: p1Id, nombre: 'Arroz costeño 1kg', unidad: 'KGM' as const, unidadNombre: 'Kilogramo', qty: 20, price: 4.5 },
+        {
+          productId: p3Id,
+          nombre: 'Galletas surtidas',
+          unidad: 'PK' as const,
+          unidadNombre: 'Paquete',
+          qty: 40,
+          price: 3.2,
+        },
+        {
+          productId: p1Id,
+          nombre: 'Arroz costeño 1kg',
+          unidad: 'KGM' as const,
+          unidadNombre: 'Kilogramo',
+          qty: 20,
+          price: 4.5,
+        },
       ],
     },
   ];
@@ -208,9 +259,11 @@ export async function seedIfNeeded(): Promise<void> {
     });
   }
 
-  await setCollection(STORAGE_KEYS.products, products);
-  await setCollection(STORAGE_KEYS.purchases, purchases);
-  await setCollection(STORAGE_KEYS.sales, sales);
-  await setCollection(STORAGE_KEYS.kardexMovements, movements);
-  await setFlag(STORAGE_KEYS.seeded, true);
+  await setUserCollectionById(userId, 'products', products);
+  await setUserCollectionById(userId, 'purchases', purchases);
+  await setUserCollectionById(userId, 'sales', sales);
+  await setUserCollectionById(userId, 'kardexMovements', movements);
+  await setUserCollectionById(userId, 'categories', []);
+  await setUserCollectionById(userId, 'clients', []);
+  await setUserCollectionById(userId, 'suppliers', []);
 }

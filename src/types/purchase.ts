@@ -5,6 +5,7 @@ export interface Purchase {
   numero?: string;
   fecha: string;
   proveedor?: string;
+  proveedorId?: string;
   lineas: DocumentLine[];
   subtotal: number;
   total: number;
@@ -16,6 +17,7 @@ export interface CreatePurchaseDto {
   numero?: string;
   fecha: string;
   proveedor?: string;
+  proveedorId?: string;
   lineas: Array<{
     productId: string;
     cantidad: number;

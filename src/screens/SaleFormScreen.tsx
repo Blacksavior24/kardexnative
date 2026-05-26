@@ -6,12 +6,14 @@ import { Screen } from '../components/ui/Screen';
 import { DocumentForm, DocumentFormValues } from '../components/forms/DocumentForm';
 import { useSales } from '../hooks/useSales';
 import { useProducts } from '../hooks/useProducts';
+import { useClients } from '../hooks/useClients';
 
 type Props = NativeStackScreenProps<SalesStackParamList, 'SaleForm'>;
 
 export function SaleFormScreen({ navigation }: Props) {
   const { addSale } = useSales();
   const { products } = useProducts();
+  const { clients } = useClients();
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values: DocumentFormValues) => {
@@ -21,6 +23,7 @@ export function SaleFormScreen({ navigation }: Props) {
         numero: values.numero,
         fecha: values.fecha,
         cliente: values.tercero,
+        clienteId: values.terceroId,
         notas: values.notas,
         lineas: values.lineas,
       });
@@ -38,6 +41,7 @@ export function SaleFormScreen({ navigation }: Props) {
       <DocumentForm
         type="sale"
         products={products}
+        terceros={clients}
         onSubmit={handleSubmit}
         loading={loading}
       />

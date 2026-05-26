@@ -1,4 +1,6 @@
-export type KardexMovementType = 'COMPRA' | 'VENTA';
+export type KardexMovementType = 'INICIAL' | 'COMPRA' | 'VENTA';
+
+export type KardexReferenciaTipo = 'initial' | 'purchase' | 'sale';
 
 export interface KardexMovement {
   id: string;
@@ -13,7 +15,7 @@ export interface KardexMovement {
   saldoCantidad: number;
   saldoValor: number;
   referenciaId: string;
-  referenciaTipo: 'purchase' | 'sale';
+  referenciaTipo: KardexReferenciaTipo;
   createdAt: string;
 }
 
